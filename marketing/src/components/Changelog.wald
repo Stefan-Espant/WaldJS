@@ -1,8 +1,12 @@
 ---
 import { getCollection } from 'wald:content'
-import { changelogDateHtml } from '../lib/changelog'
-import { ui } from '../lib/strings'
-const entries = await getCollection('changelog')
+import { changelogDateLabel } from '../lib/changelog'
+import type { Locale } from '../lib/head'
+import { sitePath } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+const { lang } = $$props as { lang: Locale }
+const ui = uiFor(lang)
+const entries = await getCollection('changelog', { locale: lang })
 const recent = entries
   .slice()
   .sort(
@@ -34,12 +38,12 @@ const recent = entries
   <div class="changelog">
     {new SafeHtml(recent.map(entry => `
       <div class="log-card">
-        <div class="log-header"><h3>${entry.data.title}</h3><span class="date">${changelogDateHtml(entry)}</span></div>
+        <div class="log-header"><h3>${entry.data.title}</h3><span class="date">${changelogDateLabel(entry, lang)}</span></div>
         ${entry.body}
       </div>
     `).join(''))}
   </div>
   <p style="margin-top:1.5rem">
-    <a class="btn ghost" href="/changelog">{ui.changelog.seeAll}</a>
+    <a class="btn ghost" href={sitePath(lang, '/changelog')}>{ui.changelog.seeAll}</a>
   </p>
 </section>

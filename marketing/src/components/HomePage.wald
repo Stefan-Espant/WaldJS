@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.wald'
+import Hero from './Hero.wald'
+import Quickstart from './Quickstart.wald'
+import Formaat from './Formaat.wald'
+import Playground from './Playground.wald'
+import Metafoor from './Metafoor.wald'
+import Features from './Features.wald'
+import Vergelijking from './Vergelijking.wald'
+import Benchmarks from './Benchmarks.wald'
+import Cli from './Cli.wald'
+import Structuur from './Structuur.wald'
+import Packages from './Packages.wald'
+import Roadmap from './Roadmap.wald'
+import Faq from './Faq.wald'
+import Changelog from './Changelog.wald'
+import type { Locale } from '../lib/head'
+import { homeJsonLd } from '../lib/schema'
+const { lang } = $$props as { lang: Locale }
+const version = Wald.generator.replace('WaldJS v', '')
+---
+<Layout lang={lang} page="/" jsonLd={homeJsonLd(lang, version)}>
+  <Hero lang={lang} />
+  <Quickstart lang={lang} />
+  <Formaat lang={lang} />
+  <Playground lang={lang} />
+  <Metafoor lang={lang} />
+  <Features lang={lang} />
+  <Vergelijking lang={lang} />
+  <Benchmarks lang={lang} />
+  <Cli lang={lang} />
+  <Structuur lang={lang} />
+  <Packages lang={lang} />
+  <Roadmap lang={lang} />
+  <Faq lang={lang} />
+  <Changelog lang={lang} />
+</Layout>

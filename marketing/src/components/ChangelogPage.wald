@@ -1,0 +1,31 @@
+---
+import Layout from '../layouts/Layout.wald'
+import { getCollection } from 'wald:content'
+import { changelogDateLabel } from '../lib/changelog'
+import type { Locale } from '../lib/head'
+import { sitePath } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+const { lang } = $$props as { lang: Locale }
+const ui = uiFor(lang)
+const entries = await getCollection('changelog', { locale: lang })
+const sorted = entries
+  .slice()
+  .sort(
+    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
+  )
+---
+<Layout lang={lang} page="/changelog">
+  <section id="changelog-overview" class="page-intro">
+    <div class="section-heading">
+      <span class="tag">{ui.common.growthLog}</span>
+      <h1>Changelog</h1>
+    </div>
+    <div class="changelog">
+      {new SafeHtml(sorted.map(entry => `
+        <div class="log-card">
+          <div class="log-header"><h2><a href="${sitePath(lang, `/changelog/${entry.slug}`)}">${entry.data.title}</a></h2><span class="date">${changelogDateLabel(entry, lang)}</span></div>
+        </div>
+      `).join(''))}
+    </div>
+  </section>
+</Layout>

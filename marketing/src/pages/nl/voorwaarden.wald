@@ -1,0 +1,4 @@
+---
+import TermsPage from '../../components/TermsPage.wald'
+---
+<TermsPage lang="nl" />

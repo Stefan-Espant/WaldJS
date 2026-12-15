@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.wald'
+import Vergelijking from './Vergelijking.wald'
+import type { Locale } from '../lib/head'
+import { sitePath } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+const { lang } = $$props as { lang: Locale }
+const ui = uiFor(lang)
+---
+<Layout lang={lang} page="/vs/eleventy">
+  <section id="vs-eleventy-intro" class="page-intro">
+    <div class="section-heading">
+      <span class="tag">{ui.vs.tag}</span>
+      <h1>WaldJS vs Eleventy</h1>
+      <p>{ui.vsEleventy.intro}</p>
+    </div>
+  </section>
+  <Vergelijking lang={lang} />
+  <section id="vs-eleventy-choice">
+    <div class="section-heading">
+      <h2>{ui.vs.whenWhich}</h2>
+    </div>
+    <div class="split">
+      <div>
+        <h3>{ui.vs.chooseWald}</h3>
+        <ul>
+          <li>{ui.vsEleventy.wald1}</li>
+          <li>{ui.vsEleventy.wald2}</li>
+        </ul>
+      </div>
+      <div>
+        <h3>{ui.vsEleventy.chooseEleventy}</h3>
+        <ul>
+          <li>{ui.vsEleventy.eleventy1}</li>
+          <li>{ui.vsEleventy.eleventy2}</li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:1.5rem">
+      <a href={sitePath(lang, '/waarom')}>{ui.vs.readStory}</a>
+    </p>
+  </section>
+</Layout>

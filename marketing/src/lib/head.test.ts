@@ -4,7 +4,7 @@ import {
   jsonLdTag,
   langSwitchHtml,
   rssLinkHtml,
-  LANG_BOOTSTRAP_SCRIPT,
+  DUTCH_VISITOR_SCRIPT,
 } from './head'
 
 describe('jsonLdTag', () => {
@@ -21,7 +21,7 @@ describe('jsonLdTag', () => {
 })
 
 describe('alternateLinksHtml', () => {
-  it('renders hreflang links per locale plus x-default pointing at NL', () => {
+  it('renders hreflang links per locale plus x-default pointing at EN', () => {
     const html = alternateLinksHtml({ nl: '/blog/a', en: '/en/blog/a' })
     expect(html).toContain(
       '<link rel="alternate" hreflang="nl" href="https://waldjs.eu/blog/a">',
@@ -30,7 +30,7 @@ describe('alternateLinksHtml', () => {
       '<link rel="alternate" hreflang="en" href="https://waldjs.eu/en/blog/a">',
     )
     expect(html).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://waldjs.eu/blog/a">',
+      '<link rel="alternate" hreflang="x-default" href="https://waldjs.eu/en/blog/a">',
     )
   })
 
@@ -50,17 +50,7 @@ describe('rssLinkHtml', () => {
 })
 
 describe('langSwitchHtml', () => {
-  it('renders the client-side toggle buttons when the language is not fixed', () => {
-    const html = langSwitchHtml(undefined, undefined)
-    expect(html).toContain(
-      `<button id="btn-nl" onclick="setLanguage('nl')">NL</button>`,
-    )
-    expect(html).toContain(
-      `<button id="btn-en" class="active" onclick="setLanguage('en')">EN</button>`,
-    )
-  })
-
-  it('renders links to the other language when the language is fixed', () => {
+  it('renders links to the other language', () => {
     const html = langSwitchHtml('en', { nl: '/blog/a', en: '/en/blog/a' })
     expect(html).toContain('<a id="btn-nl" href="/blog/a" hreflang="nl"')
     expect(html).toContain(
@@ -71,61 +61,63 @@ describe('langSwitchHtml', () => {
   })
 })
 
-describe('LANG_BOOTSTRAP_SCRIPT', () => {
-  it('is the unhoisted inline script that applies the stored language', () => {
-    expect(LANG_BOOTSTRAP_SCRIPT).toContain('data-wald-no-hoist')
-    expect(LANG_BOOTSTRAP_SCRIPT).toContain(`localStorage.getItem('wald-taal')`)
-  })
-
-  // Runs the inline script against a fake browser: the HTML defaults to English
-  // (what search engines see); the script picks the visitor's language.
+describe('DUTCH_VISITOR_SCRIPT', () => {
+  // Runs the inline script against a fake browser and returns where it sends
+  // the visitor, or null when they stay on the English homepage.
   function run({
     saved,
     browser,
+    referrer = '',
     storageThrows = false,
   }: {
     saved?: string
     browser: string
+    referrer?: string
     storageThrows?: boolean
   }) {
-    const documentElement = {
-      dataset: { lang: 'en' } as Record<string, string>,
-      lang: 'en',
-    }
+    let target: string | null = null
     const localStorage = {
       getItem: () => {
         if (storageThrows) throw new Error('blocked')
         return saved ?? null
       },
     }
-    const body = LANG_BOOTSTRAP_SCRIPT.replace(/^<script[^>]*>/, '').replace(
+    const location = {
+      origin: 'https://waldjs.eu',
+      search: '?a=1',
+      hash: '#faq',
+      replace: (url: string) => {
+        target = url
+      },
+    }
+    const body = DUTCH_VISITOR_SCRIPT.replace(/^<script[^>]*>/, '').replace(
       /<\/script>$/,
       '',
     )
-    new Function('document', 'localStorage', 'navigator', body)(
-      { documentElement },
+    new Function('document', 'localStorage', 'navigator', 'location', body)(
+      { referrer },
       localStorage,
       { language: browser },
+      location,
     )
-    return documentElement.lang
+    return target
   }
 
-  it('uses a stored choice first', () => {
-    expect(run({ saved: 'nl', browser: 'en-US' })).toBe('nl')
-    expect(run({ saved: 'en', browser: 'nl-NL' })).toBe('en')
+  it('sends a Dutch browser to /nl, keeping query and hash', () => {
+    expect(run({ browser: 'nl-NL' })).toBe('/nl?a=1#faq')
+    expect(run({ browser: 'nl', storageThrows: true })).toBe('/nl?a=1#faq')
   })
 
-  it('switches a Dutch browser without a stored choice to Dutch', () => {
-    expect(run({ browser: 'nl-NL' })).toBe('nl')
-    expect(run({ browser: 'nl-BE' })).toBe('nl')
+  it('lets a stored choice win over the browser language', () => {
+    expect(run({ saved: 'en', browser: 'nl-NL' })).toBeNull()
+    expect(run({ saved: 'nl', browser: 'en-US' })).toBe('/nl?a=1#faq')
   })
 
-  it('keeps English for every other browser language', () => {
-    expect(run({ browser: 'en-US' })).toBe('en')
-    expect(run({ browser: 'de-DE' })).toBe('en')
-  })
-
-  it('falls back to the browser language when storage is blocked', () => {
-    expect(run({ browser: 'nl', storageThrows: true })).toBe('nl')
+  it('leaves other languages and navigation within the site alone', () => {
+    expect(run({ browser: 'en-US' })).toBeNull()
+    expect(run({ browser: 'de-DE' })).toBeNull()
+    expect(
+      run({ browser: 'nl-NL', referrer: 'https://waldjs.eu/waarom' }),
+    ).toBeNull()
   })
 })

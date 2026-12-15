@@ -5,6 +5,19 @@ import { join } from 'node:path'
 
 const ROOT = join(__dirname, '..')
 
+const SITE_PAGES = [
+  '/',
+  '/waarom',
+  '/vs/astro',
+  '/vs/eleventy',
+  '/voorwaarden',
+  '/changelog',
+]
+
+function pageHtml(path: string): string {
+  return readFileSync(join(ROOT, 'dist', path, 'index.html'), 'utf-8')
+}
+
 function checkHeadingOrder(html: string, label: string): void {
   const levels = [...html.matchAll(/<h([1-6])[ >]/g)].map((m) => Number(m[1]))
   for (let i = 1; i < levels.length; i++) {
@@ -149,7 +162,7 @@ describe('marketing site build', () => {
     expect(sitemap).toContain('<loc>https://waldjs.eu/</loc>')
   })
 
-  it('laadt alle externe scripts met defer, behalve de inline taal-bootstrap', () => {
+  it('laadt alle externe scripts met defer', () => {
     const html = readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')
     for (const src of [
       'three.min.js',
@@ -159,18 +172,12 @@ describe('marketing site build', () => {
       '/assets/js/forest.js',
       '/assets/js/animations.js',
     ]) {
-      const match = html.match(
-        new RegExp(
-          `<script[^>]*src="[^"]*${src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`,
-        ),
+      const tag = (html.match(/<script[^>]*>/g) ?? []).find((t) =>
+        t.includes(src),
       )
-      expect(match, `script tag for ${src} not found`).not.toBeNull()
-      expect(match![0], `${src} should have defer`).toContain('defer')
+      expect(tag, `script tag for ${src} not found`).toBeDefined()
+      expect(tag, `${src} should have defer`).toContain('defer')
     }
-
-    const inlineLangScript = html.match(/<script data-wald-no-hoist[^>]*>/)
-    expect(inlineLangScript).not.toBeNull()
-    expect(inlineLangScript![0]).not.toContain('defer')
   })
 
   it("genereert changelog-overzicht en 8 losse changelog-detailpagina's", () => {
@@ -213,8 +220,8 @@ describe('marketing site build', () => {
       join(ROOT, 'dist/changelog/canopy/index.html'),
       'utf-8',
     )
-    expect(detail).toContain('<span class="nl">')
-    expect(detail).not.toContain('&lt;span')
+    expect(detail).toContain('<li>Client-side hydration')
+    expect(detail).not.toContain('&lt;code')
   })
 
   it("produceert vergelijkingspagina's met eigen titel en canonical", () => {
@@ -266,8 +273,11 @@ describe('marketing site build', () => {
     expect(html).toContain(
       '<link rel="canonical" href="https://waldjs.eu/voorwaarden">',
     )
-    expect(html).toContain('opzet of bewuste roekeloosheid')
-    expect(html).not.toContain('href="/voorwaarden"')
+    expect(html).toContain('intent or deliberate recklessness')
+    expect(pageHtml('/nl/voorwaarden')).toContain(
+      'opzet of bewuste roekeloosheid',
+    )
+    expect(html).not.toContain('class="footer-legal"')
 
     const home = readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')
     expect(home).toContain('<a class="footer-legal" href="/voorwaarden">')
@@ -315,34 +325,73 @@ describe('marketing site build', () => {
     expect(canonicals?.[1]).toBe('https://waldjs.eu/waarom')
   })
 
-  it("geeft zoekmachines Engelse titels en beschrijvingen op de tweetalige pagina's", () => {
-    for (const page of [
-      'dist/index.html',
-      'dist/waarom/index.html',
-      'dist/vs/astro/index.html',
-      'dist/vs/eleventy/index.html',
-      'dist/changelog/index.html',
-      'dist/voorwaarden/index.html',
-    ]) {
-      const html = readFileSync(join(ROOT, page), 'utf-8')
-      expect(html, page).toContain('<html lang="en"')
-      const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? ''
-      const description =
-        html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ''
-      expect(title, page).not.toMatch(
-        /\b(je|jouw|het|een|voor|welke|Waarom|voorwaarden)\b/,
-      )
-      expect(description, page).not.toMatch(
+  it('geeft elke pagina een Engelse en een Nederlandse URL in maar een taal', () => {
+    for (const page of SITE_PAGES) {
+      const en = pageHtml(page)
+      const nl = pageHtml(`/nl${page}`)
+      expect(en, page).toContain('<html lang="en">')
+      expect(nl, page).toContain('<html lang="nl">')
+      const title = (html: string) => html.match(/<title>([^<]*)/)?.[1]
+      const description = (html: string) =>
+        html.match(/<meta name="description" content="([^"]*)"/)?.[1]
+      expect(title(nl), page).not.toBe(title(en))
+      expect(description(nl), page).not.toBe(description(en))
+      expect(description(en), page).not.toMatch(
         /\b(je|jouw|het|een|voor|welke|wanneer)\b/,
       )
+      for (const html of [en, nl]) {
+        expect(html, page).not.toMatch(/class="(nl|en)"/)
+        expect((html.match(/<h1/g) ?? []).length, page).toBe(1)
+      }
     }
-    expect(readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')).toMatch(
-      /<title>[^<]*static site/i,
-    )
-    // De NL-blog houdt zijn vaste Nederlandse taal
-    expect(readFileSync(join(ROOT, 'dist/blog/index.html'), 'utf-8')).toContain(
-      '<html lang="nl" data-lang="nl" data-lang-fixed="nl">',
-    )
+    expect(pageHtml('/')).toMatch(/<title>[^<]*static site/i)
+    expect(pageHtml('/')).not.toContain('Plant je site')
+    expect(pageHtml('/nl')).not.toContain('Plant your site')
+  })
+
+  it('verwijst per taalversie naar zichzelf (canonical) en wederzijds (hreflang)', () => {
+    for (const page of [...SITE_PAGES, '/changelog/seed']) {
+      const enUrl = `https://waldjs.eu${page}`
+      const nlUrl = `https://waldjs.eu/nl${page === '/' ? '' : page}`
+      for (const [path, own] of [
+        [page, enUrl],
+        [`/nl${page}`, nlUrl],
+      ]) {
+        const html = pageHtml(path)
+        expect(html, path).toContain(`<link rel="canonical" href="${own}">`)
+        for (const [lang, url] of [
+          ['en', enUrl],
+          ['nl', nlUrl],
+          ['x-default', enUrl],
+        ])
+          expect(html, path).toContain(
+            `<link rel="alternate" hreflang="${lang}" href="${url}">`,
+          )
+      }
+    }
+  })
+
+  it("heeft geen dode interne links, en houdt Nederlandse pagina's in het Nederlands", () => {
+    const sitemap = readFileSync(join(ROOT, 'dist/sitemap.xml'), 'utf-8')
+    const paths = [
+      ...sitemap.matchAll(/<loc>https:\/\/waldjs\.eu([^<]*)<\/loc>/g),
+    ].map((m) => m[1])
+    for (const path of paths) {
+      const html = pageHtml(path)
+      const links = [...html.matchAll(/<a\b[^>]*?\bhref="(\/[^"]*)"[^>]*>/g)]
+      expect(links.length, path).toBeGreaterThan(5)
+      for (const [tag, href] of links) {
+        const [target, anchor] = href.split('#')
+        const file = join(ROOT, 'dist', target, 'index.html')
+        expect(existsSync(file), `${path} -> ${href}`).toBe(true)
+        if (anchor)
+          expect(readFileSync(file, 'utf-8'), `${path} -> ${href}`).toContain(
+            `id="${anchor}"`,
+          )
+        if (html.includes('<html lang="nl">') && !tag.includes('hreflang='))
+          expect(href, `${path} -> ${href}`).toMatch(/^\/(nl|blog)([/#]|$)/)
+      }
+    }
   })
 
   it('bevat een prefers-reduced-motion regel die transitions/animaties uitzet', () => {
@@ -475,21 +524,16 @@ describe('marketing site build', () => {
     const html = readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')
     const h1 = html.match(/<h1>[\s\S]*?<\/h1>/)?.[0] ?? ''
     expect(h1).not.toContain('<div')
-    expect(h1).toContain('<span class="nl">')
-    expect(h1).toContain('<span class="en">')
+    expect(h1).toContain('<em>Watch it grow.</em>')
   })
 
-  it("houdt de taal-bootstrap op pagina's zonder vaste taal en linkt naar de blog", () => {
-    const html = readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')
-    expect(html).toContain('<html lang="en" data-lang="en" data-lang-fixed="">')
-    expect(html).toContain(`localStorage.getItem('wald-taal')`)
-    expect(html).toContain(
-      `<button id="btn-en" class="active" onclick="setLanguage('en')">EN</button>`,
-    )
-    expect(
-      (html.match(/<a href="\/blog"/g) ?? []).length,
-      'blog links in desktop + mobile nav',
-    ).toBe(2)
+  it('stuurt alleen op de Engelse homepage Nederlandse bezoekers door', () => {
+    expect(pageHtml('/')).toContain("location.replace('/nl'")
+    for (const path of ['/nl', '/waarom', '/nl/waarom', '/blog', '/en/blog'])
+      expect(pageHtml(path), path).not.toContain('location.replace(')
+    expect(pageHtml('/')).toContain('<a id="btn-nl" href="/nl" hreflang="nl"')
+    expect((pageHtml('/').match(/href="\/en\/blog"/g) ?? []).length).toBe(2)
+    expect((pageHtml('/nl').match(/href="\/blog"/g) ?? []).length).toBe(2)
   })
 
   it('genereert de blog in NL en EN: index, post en tagpagina', () => {
@@ -514,13 +558,13 @@ describe('marketing site build', () => {
       join(ROOT, 'dist/en/blog/content-locales/index.html'),
       'utf-8',
     )
-    expect(en).toContain('<html lang="en" data-lang="en" data-lang-fixed="en">')
+    expect(en).toContain('<html lang="en">')
     expect(en).not.toContain(`localStorage.getItem('wald-taal')`)
     const nl = readFileSync(
       join(ROOT, 'dist/blog/content-locales/index.html'),
       'utf-8',
     )
-    expect(nl).toContain('<html lang="nl" data-lang="nl" data-lang-fixed="nl">')
+    expect(nl).toContain('<html lang="nl">')
   })
 
   it('koppelt NL- en EN-versies via hreflang en de taalschakelaar', () => {
@@ -532,7 +576,7 @@ describe('marketing site build', () => {
       '<link rel="alternate" hreflang="en" href="https://waldjs.eu/en/blog/content-locales">',
     )
     expect(nl).toContain(
-      '<link rel="alternate" hreflang="x-default" href="https://waldjs.eu/blog/content-locales">',
+      '<link rel="alternate" hreflang="x-default" href="https://waldjs.eu/en/blog/content-locales">',
     )
     expect(nl).toContain(
       '<a id="btn-en" href="/en/blog/content-locales" hreflang="en"',

@@ -1,4 +1,5 @@
 import { SITE_URL, type Locale } from './head'
+import { sitePath } from './pages'
 import { STRINGS } from './strings'
 
 // schema.org structured data. The nodes refer to each other by @id, so search
@@ -108,17 +109,18 @@ export function webPageJsonLd(page: {
   }
 }
 
-export function breadcrumbJsonLd(crumbs: Crumb[]) {
+export function breadcrumbJsonLd(crumbs: Crumb[], lang: Locale) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'WaldJS', path: '/' }, ...crumbs].map(
-      ({ name, path }, index) => ({
-        '@type': 'ListItem',
-        position: index + 1,
-        name,
-        item: SITE_URL + path,
-      }),
-    ),
+    itemListElement: [
+      { name: 'WaldJS', path: sitePath(lang, '/') },
+      ...crumbs,
+    ].map(({ name, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+      item: SITE_URL + path,
+    })),
   }
 }

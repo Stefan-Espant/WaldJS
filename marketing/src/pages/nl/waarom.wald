@@ -1,0 +1,4 @@
+---
+import WhyPage from '../../components/WhyPage.wald'
+---
+<WhyPage lang="nl" />

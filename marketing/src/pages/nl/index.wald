@@ -1,0 +1,4 @@
+---
+import HomePage from '../../components/HomePage.wald'
+---
+<HomePage lang="nl" />
