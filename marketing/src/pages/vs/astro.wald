@@ -7,6 +7,7 @@ import { ui } from '../../lib/strings'
   title="WaldJS vs Astro: which static site framework fits your project?"
   description="An honest comparison of WaldJS and Astro: single-file components, content collections, partial hydration, and when to choose which."
   canonicalPath="/vs/astro"
+  crumbs={[{ name: 'WaldJS vs Astro', path: '/vs/astro' }]}
 >
   <section id="vs-astro-intro" class="page-intro">
     <div class="section-heading">

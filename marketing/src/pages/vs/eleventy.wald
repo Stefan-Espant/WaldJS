@@ -7,6 +7,7 @@ import { ui } from '../../lib/strings'
   title="WaldJS vs Eleventy: which static site generator fits your project?"
   description="An honest comparison of WaldJS and Eleventy: single-file components, Vite integration, partial hydration, and when to choose which."
   canonicalPath="/vs/eleventy"
+  crumbs={[{ name: 'WaldJS vs Eleventy', path: '/vs/eleventy' }]}
 >
   <section id="vs-eleventy-intro" class="page-intro">
     <div class="section-heading">

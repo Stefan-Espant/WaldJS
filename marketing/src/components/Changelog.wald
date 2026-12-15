@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'wald:content'
+import { changelogDateHtml } from '../lib/changelog'
 import { ui } from '../lib/strings'
 const entries = await getCollection('changelog')
 const recent = entries
@@ -33,7 +34,7 @@ const recent = entries
   <div class="changelog">
     {new SafeHtml(recent.map(entry => `
       <div class="log-card">
-        <div class="log-header"><h3>${entry.data.title}</h3><span class="date">${entry.data.dateLabel}</span></div>
+        <div class="log-header"><h3>${entry.data.title}</h3><span class="date">${changelogDateHtml(entry)}</span></div>
         ${entry.body}
       </div>
     `).join(''))}

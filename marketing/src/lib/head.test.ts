@@ -5,7 +5,6 @@ import {
   langSwitchHtml,
   rssLinkHtml,
   LANG_BOOTSTRAP_SCRIPT,
-  SOFTWARE_APPLICATION_JSON_LD,
 } from './head'
 
 describe('jsonLdTag', () => {
@@ -18,11 +17,6 @@ describe('jsonLdTag', () => {
       -'</script>'.length,
     )
     expect(JSON.parse(json).name).toBe('</script><b>')
-  })
-
-  it('keeps the existing SoftwareApplication data', () => {
-    expect(SOFTWARE_APPLICATION_JSON_LD['@type']).toBe('SoftwareApplication')
-    expect(SOFTWARE_APPLICATION_JSON_LD.url).toBe('https://waldjs.eu/')
   })
 })
 

@@ -6,6 +6,7 @@ import { ui } from '../lib/strings'
   title="Terms & disclaimer — WaldJS"
   description="Terms of use for waldjs.eu and the WaldJS software: provided as is under the MIT license, with no liability for the actions of others."
   canonicalPath="/voorwaarden"
+  crumbs={[{ name: 'Terms & disclaimer', path: '/voorwaarden' }]}
 >
   <section id="terms-intro" class="page-intro legal-intro">
     <div class="section-heading">

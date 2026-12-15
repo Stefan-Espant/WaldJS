@@ -11,6 +11,7 @@ import {
   rssPath,
   t,
   blogPostingJsonLd,
+  isoDate,
 } from '../lib/blog'
 const { locale, slug } = $$props
 const entry = await getEntry('blog', slug, { locale })
@@ -45,6 +46,11 @@ const meta = new SafeHtml(postMetaHtml(post, locale))
   ogImage={ogImage}
   ogType="article"
   jsonLd={blogPostingJsonLd(post, locale)}
+  published={isoDate(post.date)}
+  crumbs={[
+    { name: 'Blog', path: blogPath(locale) },
+    { name: post.title, path: blogPath(locale, slug) },
+  ]}
   rss={rssPath(locale)}
 >
   <section id="blog-post" class="page-intro blog-post">

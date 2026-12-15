@@ -21,6 +21,9 @@ const otherHasTag = (await getCollection('blog', { locale: other }))
 const alternates = otherHasTag
   ? { [locale]: tagPath(locale, tag), [other]: tagPath(other, tag) }
   : undefined
+// A tag page with a single post only repeats that post: keep it browsable, but
+// out of search results until there is something to list.
+const noindex = posts.length < 2
 const langLinks = {
   [locale]: tagPath(locale, tag),
   [other]: otherHasTag ? tagPath(other, tag) : blogPath(other),
@@ -31,7 +34,8 @@ const langLinks = {
   description={`${t(locale, 'tagged')} #${tag}`}
   canonicalPath={tagPath(locale, tag)}
   lang={locale}
-  alternates={alternates}
+  alternates={noindex ? undefined : alternates}
+  noindex={noindex}
   langLinks={langLinks}
   rss={rssPath(locale)}
 >

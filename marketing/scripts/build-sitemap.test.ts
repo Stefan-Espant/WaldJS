@@ -47,6 +47,33 @@ describe('build-sitemap.mjs', () => {
     expect(xml).not.toContain('<loc>https://example.com/about/</loc>')
   })
 
+  it('skips noindex pages and writes lastmod only for dated pages', () => {
+    const metaRoot = mkdtempSync(join(tmpdir(), 'wald-sitemap-meta-'))
+    mkdirSync(join(metaRoot, 'dist/hidden'), { recursive: true })
+    mkdirSync(join(metaRoot, 'dist/post'), { recursive: true })
+    writeFileSync(join(metaRoot, 'dist/index.html'), '<h1>home</h1>')
+    writeFileSync(
+      join(metaRoot, 'dist/hidden/index.html'),
+      '<meta name="robots" content="noindex, follow">',
+    )
+    writeFileSync(
+      join(metaRoot, 'dist/post/index.html'),
+      '<meta property="article:published_time" content="2026-09-28">',
+    )
+    execFileSync(
+      process.execPath,
+      [join(__dirname, 'build-sitemap.mjs'), metaRoot, 'https://example.com'],
+      { stdio: 'pipe' },
+    )
+    const xml = readFileSync(join(metaRoot, 'dist/sitemap.xml'), 'utf-8')
+    expect(xml).not.toContain('hidden')
+    expect(xml).toContain(
+      '<url><loc>https://example.com/post</loc><lastmod>2026-09-28</lastmod></url>',
+    )
+    expect(xml).toContain('<url><loc>https://example.com/</loc></url>')
+    rmSync(metaRoot, { recursive: true, force: true })
+  })
+
   it('XML-escapes special characters in route URLs', () => {
     const specialRoot = mkdtempSync(join(tmpdir(), 'wald-sitemap-special-'))
     mkdirSync(join(specialRoot, 'dist/foo&bar'), { recursive: true })
