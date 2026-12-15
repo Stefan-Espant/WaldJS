@@ -5,36 +5,43 @@ import CanopyPing from '../components/CanopyPing.wald'
 import {
   SITE_URL,
   DEFAULT_OG_IMAGE,
-  LANG_BOOTSTRAP_SCRIPT,
+  DUTCH_VISITOR_SCRIPT,
   alternateLinksHtml,
   jsonLdTag,
   rssLinkHtml,
 } from '../lib/head'
 import { breadcrumbJsonLd, webPageJsonLd } from '../lib/schema'
-import { ui } from '../lib/strings'
-// lang: set only on pages whose URL fixes the language (the blog). Then the
-// HTML is correct without JS and the localStorage bootstrap is left out.
-const {
-  title,
-  description,
-  canonicalPath,
-  pond,
-  lang,
-  alternates,
-  langLinks,
-  ogImage,
-  ogType,
-  jsonLd,
-  crumbs,
-  published,
-  noindex,
-  rss,
-} = $$props
+import { pageMeta, type PageMeta, type SitePage } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+import type { Locale, LocalePaths } from '../lib/head'
+
+// `page` names an entry in lib/pages.ts that supplies all of PageMeta.
+type Props = {
+  lang: Locale
+  // Where the language switch goes; defaults to the alternates.
+  langLinks?: LocalePaths
+  ogImage?: string
+  ogType?: string
+  jsonLd?: unknown
+  published?: string
+  noindex?: boolean
+  rss?: string
+  pond?: unknown
+} & ((PageMeta & { page?: undefined }) | { page: SitePage })
+const props = $$props as Props
+const { lang, page, ogImage, ogType, jsonLd, published, noindex, rss, pond } =
+  props
+const meta: PageMeta = props.page
+  ? pageMeta(lang, props.page)
+  : (props as PageMeta)
+const { title, description, canonicalPath, alternates, crumbs } = meta
+const langLinks = props.langLinks ?? alternates ?? {}
+const ui = uiFor(lang)
 const canonicalUrl = SITE_URL + canonicalPath
 const ogImageUrl = ogImage ?? DEFAULT_OG_IMAGE
-const htmlLang = lang ?? 'en'
-const fixedLang = lang ?? ''
-const bootstrapScript = new SafeHtml(lang ? '' : LANG_BOOTSTRAP_SCRIPT)
+const redirectScript = new SafeHtml(
+  page === '/' && lang === 'en' ? DUTCH_VISITOR_SCRIPT : '',
+)
 const headLinks = new SafeHtml(
   [alternateLinksHtml(alternates), rssLinkHtml(rss)].filter(Boolean).join('\n'),
 )
@@ -45,9 +52,9 @@ const structuredData = new SafeHtml(
         name: title,
         description,
         path: canonicalPath,
-        lang: htmlLang,
+        lang,
       }),
-    crumbs && breadcrumbJsonLd(crumbs),
+    crumbs && breadcrumbJsonLd(crumbs, lang),
   ]
     .filter(Boolean)
     .map(jsonLdTag)
@@ -66,10 +73,10 @@ const indexingMeta = new SafeHtml(
 )
 ---
 <!DOCTYPE html>
-<html lang={htmlLang} data-lang={htmlLang} data-lang-fixed={fixedLang}>
+<html lang={lang}>
   <head>
     <meta charset="UTF-8">
-    {bootstrapScript}
+    {redirectScript}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="generator" content={Wald.generator}>
     <title>{title}</title>
@@ -78,6 +85,7 @@ const indexingMeta = new SafeHtml(
     <meta property="og:description" content={description}>
     <meta property="og:type" content={ogType ?? 'website'}>
     <meta property="og:site_name" content="WaldJS">
+    <meta property="og:locale" content={lang === 'nl' ? 'nl_NL' : 'en_US'}>
     <link rel="canonical" href={canonicalUrl}>
     {headLinks} {indexingMeta}
     <meta property="og:url" content={canonicalUrl}>
@@ -187,7 +195,7 @@ const indexingMeta = new SafeHtml(
     <div id="cursor-firefly" aria-hidden="true"></div>
     <Nav canonicalPath={canonicalPath} lang={lang} langLinks={langLinks} />
     <main id="main" tabindex="-1">{pond}</main>
-    <Footer canonicalPath={canonicalPath} />
+    <Footer canonicalPath={canonicalPath} lang={lang} />
     <CanopyPing canopy:load />
     <script defer src="/assets/js/site.js"></script>
     <script defer src="/assets/js/forest.js"></script>

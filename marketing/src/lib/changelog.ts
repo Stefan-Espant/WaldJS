@@ -1,5 +1,4 @@
 import type { Locale } from './head'
-import { bilingualHtml } from './strings'
 
 export type ChangelogEntry = { slug: string; data: Record<string, unknown> }
 
@@ -24,25 +23,4 @@ export function changelogDateLabel(
     year: 'numeric',
     timeZone: 'UTC',
   }).format(entryDate(entry))
-}
-
-export function changelogDateHtml(entry: ChangelogEntry): string {
-  return bilingualHtml({
-    nl: changelogDateLabel(entry, 'nl'),
-    en: changelogDateLabel(entry, 'en'),
-  })
-}
-
-export function changelogDescription(
-  entry: ChangelogEntry,
-  locale: Locale,
-): string {
-  const description = entry.data.description as
-    Partial<Record<Locale, string>> | undefined
-  const text = description?.[locale]
-  if (!text)
-    throw new Error(
-      `changelog/${entry.slug}.md: missing "description.${locale}"`,
-    )
-  return text
 }

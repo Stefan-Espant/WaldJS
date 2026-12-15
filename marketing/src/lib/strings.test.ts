@@ -1,28 +1,20 @@
 import { describe, it, expect } from 'vitest'
 import { SafeHtml } from '@waldjs/runtime'
-import { STRINGS, bilingualHtml, ui } from './strings'
+import { STRINGS, uiFor } from './strings'
 
-describe('bilingualHtml', () => {
-  it('renders an nl span followed by an en span, leaving inner HTML intact', () => {
-    expect(
-      bilingualHtml({ nl: 'Naar <b>dist/</b>', en: 'To <b>dist/</b>' }),
-    ).toBe(
-      '<span class="nl">Naar <b>dist/</b></span><span class="en">To <b>dist/</b></span>',
-    )
+describe('uiFor', () => {
+  it('exposes every string as SafeHtml in the requested language', () => {
+    expect(uiFor('nl').footer.explore).toBeInstanceOf(SafeHtml)
+    expect(uiFor('nl').footer.explore.value).toBe('Verken')
+    expect(uiFor('en').footer.explore.value).toBe('Explore')
   })
-})
 
-describe('ui', () => {
-  it('exposes every dictionary entry as SafeHtml of its bilingual pair', () => {
-    for (const [group, entries] of Object.entries(STRINGS)) {
-      for (const [key, pair] of Object.entries(entries)) {
-        const value = (ui as Record<string, Record<string, SafeHtml>>)[group][
-          key
-        ]
-        expect(value).toBeInstanceOf(SafeHtml)
-        expect(value.value).toBe(bilingualHtml(pair))
-      }
-    }
+  it('keeps links inside Dutch strings on the Dutch site', () => {
+    expect(uiFor('en').why.buildBody.value).toContain('href="/#benchmarks"')
+    expect(uiFor('nl').why.buildBody.value).toContain('href="/nl#benchmarks"')
+    expect(uiFor('nl').terms.softwareBody.value).toContain(
+      'href="https://github.com/',
+    )
   })
 
   it('has no empty translations', () => {

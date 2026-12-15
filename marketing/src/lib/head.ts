@@ -6,11 +6,11 @@ export type LocalePaths = Partial<Record<Locale, string>>
 export const SITE_URL = 'https://waldjs.eu'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/og-image.png`
 
-// The HTML defaults to English (what search engines and AI crawlers index).
-// Before first paint this picks the visitor's language: a stored choice first,
-// otherwise Dutch for a Dutch browser. Only rendered on pages whose language
-// is NOT fixed by the URL (everything except the blog).
-export const LANG_BOOTSTRAP_SCRIPT = `<script data-wald-no-hoist>(function(){var t=null;try{t=localStorage.getItem('wald-taal')}catch(e){}if(t!=='nl'&&t!=='en'){t=/^nl(-|$)/i.test(navigator.language||'')?'nl':null}if(t){document.documentElement.dataset.lang=t;document.documentElement.lang=t}})()</script>`
+// Only on the English homepage: sends Dutch visitors to /nl. A choice made with
+// the NL/EN switch wins over the browser language. Deep links never redirect,
+// and neither does navigation within the site, so crawlers and people who
+// follow a link always get the language they asked for.
+export const DUTCH_VISITOR_SCRIPT = `<script data-wald-no-hoist>(function(){var t=null;try{t=localStorage.getItem('wald-taal')}catch(e){}if(t!=='nl'&&t!=='en'){t=/^nl(-|$)/i.test(navigator.language||'')?'nl':'en'}if(t==='nl'&&document.referrer.indexOf(location.origin+'/')!==0){location.replace('/nl'+location.search+location.hash)}})()</script>`
 
 export function jsonLdTag(data: unknown): string {
   // `<` is escaped so a value containing "</script>" can't end the tag early.
@@ -31,7 +31,7 @@ export function alternateLinksHtml(
       ([locale, path]) =>
         `<link rel="alternate" hreflang="${locale}" href="${escapeHtml(SITE_URL + path)}">`,
     )
-  const fallback = alternates?.nl ?? entries[0][1]
+  const fallback = alternates?.en ?? entries[0][1]
   links.push(
     `<link rel="alternate" hreflang="x-default" href="${escapeHtml(SITE_URL + fallback)}">`,
   )
@@ -43,19 +43,11 @@ export function rssLinkHtml(path: string | undefined): string {
   return `<link rel="alternate" type="application/rss+xml" title="WaldJS Blog" href="${escapeHtml(path)}">`
 }
 
-export function langSwitchHtml(
-  lang: Locale | undefined,
-  links: LocalePaths | undefined,
-): string {
-  const open =
-    '<div class="lang-switch" role="group" aria-label="Taal / Language">'
-  if (!lang || !links) {
-    return `${open}<button id="btn-nl" onclick="setLanguage('nl')">NL</button><button id="btn-en" class="active" onclick="setLanguage('en')">EN</button></div>`
-  }
+export function langSwitchHtml(lang: Locale, links: LocalePaths): string {
   const link = (locale: Locale) => {
     const current = locale === lang ? ' class="active" aria-current="true"' : ''
-    const href = escapeHtml(links[locale] ?? '/')
+    const href = escapeHtml(links[locale] ?? (locale === 'nl' ? '/nl' : '/'))
     return `<a id="btn-${locale}"${current} href="${href}" hreflang="${locale}" onclick="try{localStorage.setItem('wald-taal','${locale}')}catch(e){}">${locale.toUpperCase()}</a>`
   }
-  return `${open}${link('nl')}${link('en')}</div>`
+  return `<div class="lang-switch" role="group" aria-label="Taal / Language">${link('nl')}${link('en')}</div>`
 }

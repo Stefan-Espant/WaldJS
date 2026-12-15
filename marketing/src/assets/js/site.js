@@ -37,35 +37,6 @@ document.addEventListener('click', (e) => {
   }
 })
 
-function setLanguage(t) {
-  document.documentElement.dataset.lang = t
-  document.documentElement.lang = t
-  document.getElementById('btn-nl').classList.toggle('active', t === 'nl')
-  document.getElementById('btn-en').classList.toggle('active', t === 'en')
-  try {
-    localStorage.setItem('wald-taal', t)
-  } catch (e) {}
-}
-try {
-  // Pagina's met een vaste taal (de blog) negeren de bewaarde voorkeur en
-  // onthouden juist hun eigen taal, zodat de rest van de site daarna meegaat.
-  const fixedLang = document.documentElement.dataset.langFixed
-  if (fixedLang === 'nl' || fixedLang === 'en')
-    localStorage.setItem('wald-taal', fixedLang)
-  else {
-    // De bootstrap in <head> koos de taal al (bewaarde keuze, anders de
-    // browsertaal). Zet alleen de knoppen goed; een automatisch gekozen taal
-    // wordt pas een voorkeur als de bezoeker zelf op NL/EN klikt.
-    const current = document.documentElement.dataset.lang
-    document
-      .getElementById('btn-nl')
-      .classList.toggle('active', current === 'nl')
-    document
-      .getElementById('btn-en')
-      .classList.toggle('active', current === 'en')
-  }
-} catch (e) {}
-
 let previousFocusBeforeMenu = null
 
 function toggleMenu(open) {
@@ -194,15 +165,15 @@ function trapFocusInMenu(e) {
     if (!titleEl || !pre) return
     const button = document.createElement('button')
     button.className = 'copy'
-    const label = '<span class="nl">Kopieer</span><span class="en">Copy</span>'
-    button.innerHTML = label
+    const label = document.documentElement.lang === 'nl' ? 'Kopieer' : 'Copy'
+    button.textContent = label
     button.addEventListener('click', () => {
       navigator.clipboard.writeText(pre.innerText).then(() => {
         button.classList.add('ok')
         button.textContent = '✓'
         setTimeout(() => {
           button.classList.remove('ok')
-          button.innerHTML = label
+          button.textContent = label
         }, 1500)
       })
     })

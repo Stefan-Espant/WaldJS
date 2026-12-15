@@ -28,6 +28,7 @@ WaldJS uses a forest metaphor throughout: `plant` creates a project, `grow` runs
 ## Docs
 
 - [README: full documentation](https://github.com/Stefan-Espant/WaldJS#readme): file format, pages, content collections, dynamic routes, components and layouts, images, canopy islands, config, adapters, CLI commands, project structure
+- [WaldJS in Dutch / Nederlands](https://waldjs.eu/nl): the same site in Dutch; every page has a version under `/nl`
 - [Why WaldJS](https://waldjs.eu/waarom): build speed, no UI-framework lock-in for interactivity, one small file format
 - [Changelog](https://waldjs.eu/changelog): what each release added
 

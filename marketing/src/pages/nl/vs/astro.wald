@@ -1,0 +1,4 @@
+---
+import VsAstroPage from '../../../components/VsAstroPage.wald'
+---
+<VsAstroPage lang="nl" />

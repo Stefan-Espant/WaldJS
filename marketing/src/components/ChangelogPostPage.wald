@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.wald'
+import { getEntry } from 'wald:content'
+import { changelogDateLabel, isoDate } from '../lib/changelog'
+import type { Locale } from '../lib/head'
+import { sitePath, sitePaths } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+const { lang, slug } = $$props as { lang: Locale; slug: string }
+const ui = uiFor(lang)
+const entry = await getEntry('changelog', slug, { locale: lang })
+const date = changelogDateLabel(entry, lang)
+const title = `${entry.data.title} (${date})`
+const path = sitePath(lang, `/changelog/${slug}`)
+const overview = sitePath(lang, '/changelog')
+---
+<Layout
+  lang={lang}
+  title={`${title} — WaldJS Changelog`}
+  description={String(entry.data.description)}
+  canonicalPath={path}
+  alternates={sitePaths(`/changelog/${slug}`)}
+  ogType="article"
+  published={isoDate(entry)}
+  crumbs={[{ name: 'Changelog', path: overview }, { name: title, path }]}
+>
+  <section id="changelog-entry" class="page-intro">
+    <div class="section-heading">
+      <span class="tag">{ui.common.growthLog}</span>
+      <h1>{entry.data.title}</h1>
+      <span class="date">{date}</span>
+    </div>
+    <div class="log-card">{new SafeHtml(entry.body)}</div>
+    <p><a href={overview}>← {ui.changelogPost.back}</a></p>
+  </section>
+</Layout>

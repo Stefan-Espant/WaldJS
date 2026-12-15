@@ -1,5 +1,8 @@
 ---
-import { ui } from '../lib/strings'
+import type { Locale } from '../lib/head'
+import { uiFor } from '../lib/strings'
+const { lang } = $$props as { lang: Locale }
+const ui = uiFor(lang)
 ---
 <section id="structure">
   <div class="split">

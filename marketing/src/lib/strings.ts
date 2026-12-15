@@ -1,10 +1,11 @@
 import { SafeHtml } from '@waldjs/runtime'
+import type { Locale } from './head'
+import { sitePath } from './pages'
 
-// Every bilingual string on the marketing site, grouped per component or page.
-// The site serves both languages on one URL: ui.<group>.<key> renders a
-// <span class="nl"> + <span class="en"> pair and 02-taal.css hides the
-// inactive one. Values are trusted HTML (they may contain <b>, <code>, …).
-// The blog is the exception: it has per-locale URLs and uses t() in lib/blog.ts.
+// Every translated string on the marketing site, grouped per component or page.
+// Each language has its own URL, so a page renders one language only:
+// uiFor(lang).<group>.<key>. Values are trusted HTML (they may contain <b>,
+// <code>, …). The blog's own strings live in lib/blog.ts.
 
 export type Bilingual = { nl: string; en: string }
 
@@ -419,6 +420,11 @@ export const STRINGS = {
       en: 'Forest terminology',
     },
   },
+  nav: {
+    sound: { nl: 'Bosgeluiden aan/uit', en: 'Forest sounds on/off' },
+    dayNight: { nl: 'Dag / nacht', en: 'Day / night' },
+    closeMenu: { nl: 'Sluit menu', en: 'Close menu' },
+  },
   layout: {
     skipLink: {
       nl: 'Ga naar inhoud',
@@ -647,19 +653,31 @@ export const STRINGS = {
   },
 } satisfies Record<string, Record<string, Bilingual>>
 
-export function bilingualHtml({ nl, en }: Bilingual): string {
-  return `<span class="nl">${nl}</span><span class="en">${en}</span>`
+type Strings = typeof STRINGS
+export type Ui = { [G in keyof Strings]: { [K in keyof Strings[G]]: SafeHtml } }
+
+function translate(lang: Locale): Ui {
+  // Links inside a string are written for the English site; on the Dutch pages
+  // they have to stay in Dutch.
+  const localize = (html: string) =>
+    html.replace(/href="(\/[^"]*)"/g, (_, path) => {
+      return `href="${sitePath(lang, path)}"`
+    })
+  return Object.fromEntries(
+    Object.entries(STRINGS).map(([group, entries]) => [
+      group,
+      Object.fromEntries(
+        Object.entries(entries).map(([key, pair]) => [
+          key,
+          new SafeHtml(localize(pair[lang])),
+        ]),
+      ),
+    ]),
+  ) as Ui
 }
 
-type Strings = typeof STRINGS
-export const ui = Object.fromEntries(
-  Object.entries(STRINGS).map(([group, entries]) => [
-    group,
-    Object.fromEntries(
-      Object.entries(entries).map(([key, pair]) => [
-        key,
-        new SafeHtml(bilingualHtml(pair)),
-      ]),
-    ),
-  ]),
-) as { [G in keyof Strings]: { [K in keyof Strings[G]]: SafeHtml } }
+const UI: Record<Locale, Ui> = { nl: translate('nl'), en: translate('en') }
+
+export function uiFor(lang: Locale): Ui {
+  return UI[lang]
+}

@@ -1,0 +1,10 @@
+---
+import ChangelogPostPage from '../../../components/ChangelogPostPage.wald'
+import { getCollection } from 'wald:content'
+
+export async function getStaticPaths() {
+  const entries = await getCollection('changelog', { locale: 'nl' })
+  return entries.map((entry) => ({ params: { slug: entry.slug } }))
+}
+---
+<ChangelogPostPage lang="nl" slug={$$props.slug} />

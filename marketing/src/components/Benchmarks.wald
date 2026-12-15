@@ -1,5 +1,8 @@
 ---
-import { ui } from '../lib/strings'
+import type { Locale } from '../lib/head'
+import { uiFor } from '../lib/strings'
+const { lang } = $$props as { lang: Locale }
+const ui = uiFor(lang)
 // Measured with `pnpm bench` in benchmarks/ (median of 7 builds after 2
 // warm-ups; Apple M1 Pro, Node 22). Bars are relative to the slowest result
 // in each group. Update the numbers here and in benchmarks/benchmark.html

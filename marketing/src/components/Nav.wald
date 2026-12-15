@@ -1,15 +1,26 @@
 ---
 import { langSwitchHtml } from '../lib/head'
-import { ui } from '../lib/strings'
-const { canonicalPath, lang, langLinks } = $$props
-const changelogCurrent = canonicalPath === '/changelog' ? 'page' : 'false'
-const whyCurrent = canonicalPath === '/waarom' ? 'page' : 'false'
-const blogHref = lang === 'en' ? '/en/blog' : '/blog'
+import type { Locale, LocalePaths } from '../lib/head'
+import { blogPath } from '../lib/blog'
+import { sitePath } from '../lib/pages'
+import { uiFor } from '../lib/strings'
+const { canonicalPath, lang, langLinks } = $$props as {
+  canonicalPath: string
+  lang: Locale
+  langLinks: LocalePaths
+}
+const ui = uiFor(lang)
+const home = sitePath(lang, '/')
+const changelogHref = sitePath(lang, '/changelog')
+const whyHref = sitePath(lang, '/waarom')
+const blogHref = blogPath(lang)
+const changelogCurrent = canonicalPath === changelogHref ? 'page' : 'false'
+const whyCurrent = canonicalPath === whyHref ? 'page' : 'false'
 const blogCurrent = canonicalPath === blogHref ? 'page' : 'false'
 const langSwitch = new SafeHtml(langSwitchHtml(lang, langLinks))
 ---
 <nav>
-  <a class="brand" href="/#top" aria-label="WaldJS"> <!-- logo klein -->
+  <a class="brand" href={`${home}#top`} aria-label="WaldJS"> <!-- logo klein -->
     <svg
       viewBox="0 0 563.03 496.47"
       xmlns="http://www.w3.org/2000/svg"
@@ -17,16 +28,16 @@ const langSwitch = new SafeHtml(langSwitchHtml(lang, langLinks))
       aria-label="WaldJS logo"
     > <use href="#waldlogo" /> </svg> </a>
   <ul class="left-side">
-    <li class="hide"><a href="/#format">{ui.common.format}</a></li>
-    <li class="hide"><a href="/#playground">Playground</a></li>
-    <li class="hide"><a href="/#features">Features</a></li>
-    <li class="hide"><a href="/#benchmarks">Benchmarks</a></li>
+    <li class="hide"><a href={`${home}#format`}>{ui.common.format}</a></li>
+    <li class="hide"><a href={`${home}#playground`}>Playground</a></li>
+    <li class="hide"><a href={`${home}#features`}>Features</a></li>
+    <li class="hide"><a href={`${home}#benchmarks`}>Benchmarks</a></li>
     <li class="hide">
-      <a href="/changelog" aria-current={changelogCurrent}>Changelog</a>
+      <a href={changelogHref} aria-current={changelogCurrent}>Changelog</a>
     </li>
     <li class="hide"><a href={blogHref} aria-current={blogCurrent}>Blog</a></li>
     <li class="hide">
-      <a href="/waarom" aria-current={whyCurrent}>{ui.common.why}</a>
+      <a href={whyHref} aria-current={whyCurrent}>{ui.common.why}</a>
     </li>
   </ul>
   <ul class="right-side">
@@ -35,7 +46,7 @@ const langSwitch = new SafeHtml(langSwitchHtml(lang, langLinks))
         id="btn-sound"
         class="day-night"
         onclick="setSound()"
-        aria-label="Bosgeluiden aan/uit"
+        aria-label={ui.nav.sound.value}
       >🔇</button>
     </li>
     <li>
@@ -43,7 +54,7 @@ const langSwitch = new SafeHtml(langSwitchHtml(lang, langLinks))
         id="btn-day-night"
         class="day-night"
         onclick="setDayNight()"
-        aria-label="Dag / nacht"
+        aria-label={ui.nav.dayNight.value}
       >🌙</button>
     </li>
     <li>{langSwitch}</li>
@@ -66,19 +77,23 @@ const langSwitch = new SafeHtml(langSwitchHtml(lang, langLinks))
   aria-hidden="true"
   inert
 >
-  <button class="close" onclick="toggleMenu(false)" aria-label="Sluit menu">✕</button>
-  <a href="/#format" onclick="toggleMenu(false)">{ui.common.format}</a>
-  <a href="/#playground" onclick="toggleMenu(false)">Playground</a>
-  <a href="/#features" onclick="toggleMenu(false)">Features</a>
-  <a href="/#benchmarks" onclick="toggleMenu(false)">Benchmarks</a>
-  <a href="/#roadmap" onclick="toggleMenu(false)">Roadmap</a>
+  <button
+    class="close"
+    onclick="toggleMenu(false)"
+    aria-label={ui.nav.closeMenu.value}
+  >✕</button>
+  <a href={`${home}#format`} onclick="toggleMenu(false)">{ui.common.format}</a>
+  <a href={`${home}#playground`} onclick="toggleMenu(false)">Playground</a>
+  <a href={`${home}#features`} onclick="toggleMenu(false)">Features</a>
+  <a href={`${home}#benchmarks`} onclick="toggleMenu(false)">Benchmarks</a>
+  <a href={`${home}#roadmap`} onclick="toggleMenu(false)">Roadmap</a>
   <a
-    href="/changelog"
+    href={changelogHref}
     onclick="toggleMenu(false)"
     aria-current={changelogCurrent}
   >Changelog</a>
   <a href={blogHref} onclick="toggleMenu(false)" aria-current={blogCurrent}>Blog</a>
-  <a href="/waarom" onclick="toggleMenu(false)" aria-current={whyCurrent}>{ui.common.why}</a>
+  <a href={whyHref} onclick="toggleMenu(false)" aria-current={whyCurrent}>{ui.common.why}</a>
   <a
     href="https://github.com/Stefan-Espant/WaldJS/"
     target="_blank"

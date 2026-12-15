@@ -1,0 +1,4 @@
+---
+import VsEleventyPage from '../../../components/VsEleventyPage.wald'
+---
+<VsEleventyPage lang="nl" />
