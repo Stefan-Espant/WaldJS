@@ -6,6 +6,7 @@ import { ui } from '../lib/strings'
   title="Why WaldJS? Fast builds, no framework lock-in, one file format"
   description="WaldJS in short: build speed, no UI-framework lock-in for interactivity, and one small file format with no extra tooling."
   canonicalPath="/waarom"
+  crumbs={[{ name: 'Why WaldJS', path: '/waarom' }]}
 >
   <section id="why-intro" class="page-intro">
     <div class="section-heading">

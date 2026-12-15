@@ -1,6 +1,12 @@
 ---
 import Layout from '../../layouts/Layout.wald'
 import { getCollection, getEntry } from 'wald:content'
+import {
+  changelogDateHtml,
+  changelogDateLabel,
+  changelogDescription,
+  isoDate,
+} from '../../lib/changelog'
 import { ui } from '../../lib/strings'
 
 export async function getStaticPaths() {
@@ -9,17 +15,22 @@ export async function getStaticPaths() {
 }
 
 const entry = await getEntry('changelog', $$props.slug)
+const title = `${entry.data.title} (${changelogDateLabel(entry, 'en')})`
+const path = `/changelog/${$$props.slug}`
 ---
 <Layout
-  title={`${entry.data.title} (${entry.data.dateLabel}) — WaldJS Changelog`}
-  description={`WaldJS changelog entry: ${entry.data.title}, ${entry.data.dateLabel}.`}
-  canonicalPath={`/changelog/${$$props.slug}`}
+  title={`${title} — WaldJS Changelog`}
+  description={changelogDescription(entry, 'en')}
+  canonicalPath={path}
+  ogType="article"
+  published={isoDate(entry)}
+  crumbs={[{ name: 'Changelog', path: '/changelog' }, { name: title, path }]}
 >
   <section id="changelog-entry" class="page-intro">
     <div class="section-heading">
       <span class="tag">{ui.common.growthLog}</span>
       <h1>{entry.data.title}</h1>
-      <span class="date">{entry.data.dateLabel}</span>
+      <span class="date">{new SafeHtml(changelogDateHtml(entry))}</span>
     </div>
     <div class="log-card">{new SafeHtml(entry.body)}</div>
     <p><a href="/changelog">← {ui.changelogPost.back}</a></p>

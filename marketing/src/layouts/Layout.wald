@@ -6,11 +6,11 @@ import {
   SITE_URL,
   DEFAULT_OG_IMAGE,
   LANG_BOOTSTRAP_SCRIPT,
-  SOFTWARE_APPLICATION_JSON_LD,
   alternateLinksHtml,
   jsonLdTag,
   rssLinkHtml,
 } from '../lib/head'
+import { breadcrumbJsonLd, webPageJsonLd } from '../lib/schema'
 import { ui } from '../lib/strings'
 // lang: set only on pages whose URL fixes the language (the blog). Then the
 // HTML is correct without JS and the localStorage bootstrap is left out.
@@ -25,6 +25,9 @@ const {
   ogImage,
   ogType,
   jsonLd,
+  crumbs,
+  published,
+  noindex,
   rss,
 } = $$props
 const canonicalUrl = SITE_URL + canonicalPath
@@ -36,7 +39,30 @@ const headLinks = new SafeHtml(
   [alternateLinksHtml(alternates), rssLinkHtml(rss)].filter(Boolean).join('\n'),
 )
 const structuredData = new SafeHtml(
-  jsonLdTag(jsonLd ?? SOFTWARE_APPLICATION_JSON_LD),
+  [
+    jsonLd ??
+      webPageJsonLd({
+        name: title,
+        description,
+        path: canonicalPath,
+        lang: htmlLang,
+      }),
+    crumbs && breadcrumbJsonLd(crumbs),
+  ]
+    .filter(Boolean)
+    .map(jsonLdTag)
+    .join('\n'),
+)
+// build-sitemap.mjs reads both tags back: noindex pages are left out and the
+// publication date becomes <lastmod>.
+const indexingMeta = new SafeHtml(
+  [
+    noindex && '<meta name="robots" content="noindex, follow">',
+    published &&
+      `<meta property="article:published_time" content="${published}">`,
+  ]
+    .filter(Boolean)
+    .join('\n'),
 )
 ---
 <!DOCTYPE html>
@@ -53,7 +79,7 @@ const structuredData = new SafeHtml(
     <meta property="og:type" content={ogType ?? 'website'}>
     <meta property="og:site_name" content="WaldJS">
     <link rel="canonical" href={canonicalUrl}>
-    {headLinks}
+    {headLinks} {indexingMeta}
     <meta property="og:url" content={canonicalUrl}>
     <meta property="og:image" content={ogImageUrl}>
     <meta property="og:image:width" content="1200">

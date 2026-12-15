@@ -14,11 +14,14 @@ import Packages from '../components/Packages.wald'
 import Roadmap from '../components/Roadmap.wald'
 import Faq from '../components/Faq.wald'
 import Changelog from '../components/Changelog.wald'
+import { homeJsonLd } from '../lib/schema'
+const version = Wald.generator.replace('WaldJS v', '')
 ---
 <Layout
   title="WaldJS — a fast, content-first static site generator"
   description="WaldJS is an open-source, content-first web framework for blazing-fast static websites. Write .wald files (frontmatter plus an HTML template) and ship zero JavaScript by default."
   canonicalPath="/"
+  jsonLd={homeJsonLd('en', version)}
 >
   <Hero />
   <Quickstart />

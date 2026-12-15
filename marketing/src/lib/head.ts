@@ -12,27 +12,6 @@ export const DEFAULT_OG_IMAGE = `${SITE_URL}/assets/og-image.png`
 // is NOT fixed by the URL (everything except the blog).
 export const LANG_BOOTSTRAP_SCRIPT = `<script data-wald-no-hoist>(function(){var t=null;try{t=localStorage.getItem('wald-taal')}catch(e){}if(t!=='nl'&&t!=='en'){t=/^nl(-|$)/i.test(navigator.language||'')?'nl':null}if(t){document.documentElement.dataset.lang=t;document.documentElement.lang=t}})()</script>`
 
-export const SOFTWARE_APPLICATION_JSON_LD = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'WaldJS',
-  description:
-    'WaldJS is an open-source, content-first web framework for blazing-fast static websites. Write .wald files and WaldJS compiles them into a static site with zero JavaScript by default.',
-  applicationCategory: 'DeveloperApplication',
-  operatingSystem: 'Cross-platform',
-  url: 'https://waldjs.eu/',
-  author: {
-    '@type': 'Organization',
-    name: 'WaldJS',
-    url: 'https://github.com/Stefan-Espant/WaldJS',
-  },
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-}
-
 export function jsonLdTag(data: unknown): string {
   // `<` is escaped so a value containing "</script>" can't end the tag early.
   const json = JSON.stringify(data, null, 2).replace(/</g, '\\u003c')

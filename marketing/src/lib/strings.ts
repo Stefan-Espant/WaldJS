@@ -109,8 +109,8 @@ export const STRINGS = {
       en: 'Is WaldJS production-ready?',
     },
     productionA: {
-      nl: 'Nog niet helemaal — het framework is in actieve ontwikkeling. Fase 0 t/m 2b en 4a/4b zijn af; client-side hydration (fase 3) is onderweg. Voor statische sites zonder interactiviteit kun je vandaag al bouwen.',
-      en: 'Not quite yet — the framework is in active development. Phases 0 through 2b and 4a/4b are complete; client-side hydration (phase 3) is on its way. For static sites without interactivity you can build today.',
+      nl: "Voor statische sites kun je WaldJS vandaag gebruiken: de compiler, content collections, partial hydration (canopy's) en deployment-adapters zijn af. Het framework zit nog wel vóór versie 1.0, dus de API kan tussen releases veranderen.",
+      en: 'You can use WaldJS for static sites today: the compiler, content collections, partial hydration (canopies) and deployment adapters are complete. The framework is still pre-1.0, so the API may change between releases.',
     },
     migrateQ: {
       nl: 'Kan ik migreren vanaf Astro?',

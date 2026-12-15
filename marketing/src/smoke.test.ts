@@ -21,6 +21,10 @@ describe('marketing site build', () => {
       cwd: ROOT,
       stdio: 'pipe',
     })
+    execSync('node scripts/build-sitemap.mjs . https://waldjs.eu', {
+      cwd: ROOT,
+      stdio: 'pipe',
+    })
   }, 180_000)
 
   it('produceert dist/index.html', () => {
@@ -86,9 +90,55 @@ describe('marketing site build', () => {
       /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
     )
     expect(match).not.toBeNull()
-    const data = JSON.parse(match![1])
-    expect(data['@type']).toBe('SoftwareApplication')
-    expect(data.url).toBe('https://waldjs.eu/')
+    const nodes = JSON.parse(match![1])['@graph'] as Record<string, unknown>[]
+    const software = nodes.find((n) => n['@type'] === 'SoftwareApplication')
+    expect(software?.url).toBe('https://waldjs.eu/')
+    expect(software?.softwareVersion).toMatch(/^\d+\.\d+\.\d+/)
+    expect(nodes.map((n) => n['@type'])).toContain('FAQPage')
+  })
+
+  it('verwijst op elke pagina alleen naar og:image-bestanden die echt bestaan', () => {
+    const sitemap = readFileSync(join(ROOT, 'dist/sitemap.xml'), 'utf-8')
+    const paths = [
+      ...sitemap.matchAll(/<loc>https:\/\/waldjs\.eu([^<]*)<\/loc>/g),
+    ].map((m) => m[1])
+    expect(paths.length).toBeGreaterThan(10)
+    for (const path of paths) {
+      const html = readFileSync(join(ROOT, 'dist', path, 'index.html'), 'utf-8')
+      const image = html.match(
+        /property="og:image" content="https:\/\/waldjs\.eu([^"]+)"/,
+      )?.[1]
+      expect(image, path).toBeDefined()
+      expect(existsSync(join(ROOT, 'dist', image!)), `${path}: ${image}`).toBe(
+        true,
+      )
+    }
+  })
+
+  it('geeft changelog-posts een Engelse titel, eigen beschrijving, datum en kruimelpad', () => {
+    const html = readFileSync(
+      join(ROOT, 'dist/changelog/seed/index.html'),
+      'utf-8',
+    )
+    expect(html).toContain('<title>Seed (July 2026) — WaldJS Changelog</title>')
+    expect(html).toContain('content="The first WaldJS CLI')
+    expect(html).toContain(
+      '<meta property="article:published_time" content="2026-07-10">',
+    )
+    expect(html).toContain('"@type": "BreadcrumbList"')
+  })
+
+  it("houdt tagpagina's met maar een post uit de index en de sitemap", () => {
+    const html = readFileSync(
+      join(ROOT, 'dist/blog/tag/release/index.html'),
+      'utf-8',
+    )
+    expect(html).toContain('<meta name="robots" content="noindex, follow">')
+    const sitemap = readFileSync(join(ROOT, 'dist/sitemap.xml'), 'utf-8')
+    expect(sitemap).not.toContain('/blog/tag/release')
+    expect(readFileSync(join(ROOT, 'dist/index.html'), 'utf-8')).not.toContain(
+      'noindex',
+    )
   })
 
   it('produceert robots.txt en sitemap.xml met de juiste canonical host', () => {

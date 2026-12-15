@@ -6,7 +6,11 @@
 // output means dynamically-generated routes (e.g. changelog/[slug] resolved
 // via getStaticPaths()) are included automatically, with no need to
 // reimplement route resolution here.
-import { readdirSync, writeFileSync } from 'node:fs'
+//
+// Pages with a noindex robots meta are left out. <lastmod> is only written for
+// pages that carry a real date (article:published_time), because search engines
+// ignore the field once it turns out to be just the build time.
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const root = process.argv[2] ?? process.cwd()
@@ -36,13 +40,27 @@ function fileToRoute(file) {
   return '/' + withoutIndex
 }
 
+function metaContent(html, attribute, name) {
+  return html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`))?.[1]
+}
+
 const routes = walkDir(distDir)
-  .map(fileToRoute)
-  .map((route) => route.replace(/\/$/, '') || '/')
-  .sort()
+  .map((file) => {
+    const html = readFileSync(file, 'utf-8')
+    return {
+      path: fileToRoute(file).replace(/\/$/, '') || '/',
+      noindex: /\bnoindex\b/.test(metaContent(html, 'name', 'robots') ?? ''),
+      lastmod: metaContent(html, 'property', 'article:published_time'),
+    }
+  })
+  .filter((route) => !route.noindex)
+  .sort((a, b) => (a.path < b.path ? -1 : 1))
 
 const urls = routes
-  .map((route) => `  <url><loc>${escapeXml(baseUrl + route)}</loc></url>`)
+  .map(({ path, lastmod }) => {
+    const date = lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ''
+    return `  <url><loc>${escapeXml(baseUrl + path)}</loc>${date}</url>`
+  })
   .join('\n')
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

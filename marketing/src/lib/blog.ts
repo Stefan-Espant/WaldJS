@@ -112,7 +112,7 @@ export function t(locale: Locale, key: keyof (typeof STRINGS)['nl']): string {
   return STRINGS[locale][key]
 }
 
-const isoDate = (date: Date) => date.toISOString().slice(0, 10)
+export const isoDate = (date: Date) => date.toISOString().slice(0, 10)
 
 export function postMetaHtml(post: PostMeta, locale: Locale): string {
   const avatar = post.authorAvatar
