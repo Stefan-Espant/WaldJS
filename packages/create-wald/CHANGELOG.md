@@ -1,5 +1,14 @@
 # create-wald
 
+## 0.1.21
+
+### Patch Changes
+
+- Updated dependencies [21a73f2]
+- Updated dependencies [c41dc84]
+- Updated dependencies [37100f7]
+  - @waldjs/cli@0.15.0
+
 ## 0.1.20
 
 ### Patch Changes

@@ -1,5 +1,24 @@
 # @waldjs/cli
 
+## 0.15.0
+
+### Minor Changes
+
+- 21a73f2: Support drafts and scheduled publishing for Markdown collections. Development previews include all entries; production builds exclude `draft: true` and future `publishDate` entries from collections, individual lookups, translations and generated routes. Low-level readers support `production: true` for RSS and other build scripts. Publication dates are evaluated at build time without caching visibility decisions.
+
+  Remove stale generated route pages on rebuild so previously published content does not remain accessible after becoming a draft or being scheduled for later.
+
+- c41dc84: Extend `wald format` to format HTML, CSS, JavaScript and TypeScript files as well as `.wald` components. Format JS/TS frontmatter, executable scripts, JSON data scripts and CSS blocks inside components using Prettier, preserving whitespace-sensitive HTML and multiline string values. Add the asynchronous `formatFile(source, filename, options)` API while preserving the synchronous template-only `format()` API. Keep `--check` non-writing and skip generated output directories.
+
+### Patch Changes
+
+- 37100f7: Wrap long Wald HTML tags and inline groups instead of collapsing them onto oversized lines. Use one attribute per line when a tag exceeds the preferred width, preserve quoted/expression values and inline adjacency, and support a `printWidth` option (default 80).
+- Updated dependencies [21a73f2]
+- Updated dependencies [c41dc84]
+- Updated dependencies [37100f7]
+  - @waldjs/content@0.4.0
+  - @waldjs/compiler@0.6.0
+
 ## 0.14.1
 
 ### Patch Changes
