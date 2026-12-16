@@ -1,6 +1,6 @@
 {
   "name": "@waldjs/content",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Markdown content collections for WaldJS: getCollection, getEntry, locales and getStaticPaths()",
   "keywords": [
     "waldjs",

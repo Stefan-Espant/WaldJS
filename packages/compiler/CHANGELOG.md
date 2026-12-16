@@ -1,5 +1,15 @@
 # @waldjs/compiler
 
+## 0.6.0
+
+### Minor Changes
+
+- c41dc84: Extend `wald format` to format HTML, CSS, JavaScript and TypeScript files as well as `.wald` components. Format JS/TS frontmatter, executable scripts, JSON data scripts and CSS blocks inside components using Prettier, preserving whitespace-sensitive HTML and multiline string values. Add the asynchronous `formatFile(source, filename, options)` API while preserving the synchronous template-only `format()` API. Keep `--check` non-writing and skip generated output directories.
+
+### Patch Changes
+
+- 37100f7: Wrap long Wald HTML tags and inline groups instead of collapsing them onto oversized lines. Use one attribute per line when a tag exceeds the preferred width, preserve quoted/expression values and inline adjacency, and support a `printWidth` option (default 80).
+
 ## 0.5.1
 
 ### Patch Changes
